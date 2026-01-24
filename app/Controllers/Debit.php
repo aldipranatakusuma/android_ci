@@ -21,7 +21,7 @@ class Debit extends ResourceController
     public function index()
     {
         return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,          // ✅ BOOLEAN
             'data'   => $this->model->findAll()
         ]);
     }
@@ -35,7 +35,7 @@ class Debit extends ResourceController
 
         if (!$data) {
             return $this->response->setJSON([
-                'status' => 'error',
+                'status'  => false,     // ✅ BOOLEAN
                 'message' => 'Data kosong'
             ])->setStatusCode(400);
         }
@@ -43,7 +43,7 @@ class Debit extends ResourceController
         $this->model->insert($data);
 
         return $this->response->setJSON([
-            'status' => 'success',
+            'status'  => true,          // ✅ BOOLEAN
             'message' => 'Data debit berhasil disimpan'
         ])->setStatusCode(201);
     }

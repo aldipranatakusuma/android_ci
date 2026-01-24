@@ -11,9 +11,11 @@ class CurahHujanModel extends Model
 
     protected $allowedFields = [
         'tanggal',
-        'lokasi',
+        'nama_stasiun',
         'curah_hujan_mm'
     ];
 
     protected $useTimestamps = true;
+    protected $createdField = 'created_at';
+    protected $updatedField = 'updated_at';
 }

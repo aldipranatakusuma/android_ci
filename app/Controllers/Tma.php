@@ -7,44 +7,54 @@ use CodeIgniter\RESTful\ResourceController;
 
 class Tma extends ResourceController
 {
-    protected $model;
+    protected $modelName = TmaModel::class;
     protected $format = 'json';
 
-    public function __construct()
-    {
-        $this->model = new TmaModel();
-    }
-
-    /**
-     * GET /api/tma
-     */
+    // GET
     public function index()
     {
-        return $this->response->setJSON([
-            'status' => 'success',
-            'data'   => $this->model->findAll()
+        return $this->respond([
+            'status' => true,
+            'data' => $this->model
+                ->orderBy('tanggal','DESC')
+                ->findAll()
         ]);
     }
 
-    /**
-     * POST /api/tma
-     */
+    // POST
     public function create()
     {
         $data = $this->request->getJSON(true);
 
-        if (!$data) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Data kosong'
-            ])->setStatusCode(400);
-        }
-
         $this->model->insert($data);
 
-        return $this->response->setJSON([
-            'status' => 'success',
-            'message' => 'Data TMA berhasil disimpan'
-        ])->setStatusCode(201);
+        return $this->respond([
+            'status' => true,
+            'message' => 'Data berhasil disimpan'
+        ]);
+    }
+
+    // PUT
+    public function update($id = null)
+    {
+        $data = $this->request->getJSON(true);
+
+        $this->model->update($id, $data);
+
+        return $this->respond([
+            'status' => true,
+            'message' => 'Data berhasil diperbarui'
+        ]);
+    }
+
+    // DELETE
+    public function delete($id = null)
+    {
+        $this->model->delete($id);
+
+        return $this->respond([
+            'status' => true,
+            'message' => 'Data berhasil dihapus'
+        ]);
     }
 }
