@@ -2,49 +2,86 @@
 
 namespace App\Controllers;
 
-use App\Models\DebitModel;
 use CodeIgniter\RESTful\ResourceController;
 
 class Debit extends ResourceController
 {
-    protected $model;
-    protected $format = 'json';
+    protected $modelName = 'App\Models\DebitModel';
+    protected $format    = 'json';
 
-    public function __construct()
-    {
-        $this->model = new DebitModel();
-    }
 
-    /**
-     * GET /api/debit
-     */
+    // ================= GET =================
     public function index()
     {
-        return $this->response->setJSON([
-            'status' => true,          // ✅ BOOLEAN
-            'data'   => $this->model->findAll()
+        $data = $this->model
+                ->orderBy('tanggal', 'DESC')
+                ->orderBy('id', 'DESC')
+                ->findAll();
+
+        return $this->respond([
+            'status' => true,
+            'data'   => $data
         ]);
     }
 
-    /**
-     * POST /api/debit
-     */
+
+    // ================= POST =================
     public function create()
     {
         $data = $this->request->getJSON(true);
 
         if (!$data) {
-            return $this->response->setJSON([
-                'status'  => false,     // ✅ BOOLEAN
+            return $this->respond([
+                'status'  => false,
                 'message' => 'Data kosong'
-            ])->setStatusCode(400);
+            ]);
         }
 
         $this->model->insert($data);
 
-        return $this->response->setJSON([
-            'status'  => true,          // ✅ BOOLEAN
-            'message' => 'Data debit berhasil disimpan'
-        ])->setStatusCode(201);
+        return $this->respond([
+            'status'  => true,
+            'message' => 'Data berhasil disimpan'
+        ]);
+    }
+
+
+    // ================= UPDATE =================
+    public function update($id = null)
+    {
+        $data = $this->request->getJSON(true);
+
+        if (!$id) {
+            return $this->respond([
+                'status'  => false,
+                'message' => 'ID tidak ditemukan'
+            ]);
+        }
+
+        $this->model->update($id, $data);
+
+        return $this->respond([
+            'status'  => true,
+            'message' => 'Data berhasil diupdate'
+        ]);
+    }
+
+
+    // ================= DELETE =================
+    public function delete($id = null)
+    {
+        if (!$id) {
+            return $this->respond([
+                'status'  => false,
+                'message' => 'ID tidak ditemukan'
+            ]);
+        }
+
+        $this->model->delete($id);
+
+        return $this->respond([
+            'status'  => true,
+            'message' => 'Data berhasil dihapus'
+        ]);
     }
 }
